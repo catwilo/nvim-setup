@@ -35,8 +35,13 @@ mkdir -p "$NVIM_CFG"
 for name in init.lua servers.lua; do
   target="$NVIM_CFG/$name"
   if [ -e "$target" ] && [ ! -L "$target" ]; then
-    err "refusing to replace regular config file: $target"
-    exit 1
+    backup="$target.nvim-setup.bak"
+    if [ -e "$backup" ]; then
+      err "refusing to overwrite existing backup: $backup"
+      exit 1
+    fi
+    mv -- "$target" "$backup"
+    ok "saved previous config as $backup"
   fi
 done
 ln -sfn "$HERE/config/init.lua" "$NVIM_CFG/init.lua" && ok "init.lua -> $NVIM_CFG/init.lua"
