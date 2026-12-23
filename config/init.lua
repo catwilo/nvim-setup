@@ -12,24 +12,8 @@ vim.o.cmdheight     = 0
 vim.filetype.add({ extension = { njk = 'html' } })
 
 -- ── colors ───────────────────────────────────────────────────────────────────
-vim.cmd [[
-  colorscheme default
-  highlight Normal         guibg=NONE  ctermbg=NONE
-  highlight NonText        guibg=NONE  ctermbg=NONE
-  highlight SignColumn      guibg=NONE  ctermbg=NONE
-  highlight LineNr         guibg=NONE  ctermbg=NONE
-  highlight CursorLineNr   guibg=NONE  ctermbg=NONE
-  highlight Normal         ctermfg=White   guifg=White
-  highlight Function       guifg=#99ccff   ctermfg=LightBlue
-  highlight String         guifg=#ffffcc   ctermfg=Yellow
-  highlight Comment        guifg=#008080   ctermfg=Magenta
-  highlight Keyword        guifg=#00FF00
-  highlight Type           guifg=#099F18
-  highlight Pmenu          guibg=#282828   guifg=#FFFFFF
-  highlight PmenuSel       guibg=#5e81ac   guifg=#FFFFFF
-  highlight PmenuSbar      guibg=#3b3b3b
-  highlight PmenuThumb     guibg=#d8d8d8
-]]
+dofile(vim.fn.expand("~/unix-toolkit-tools/nvim-setup/config/theme.lua"))
+dofile(vim.fn.expand("~/unix-toolkit-tools/nvim-setup/config/markdown.lua"))
 
 -- ── clipboard (clipso) ───────────────────────────────────────────────────────
 local clipso = vim.fn.expand('$HOME/unix-toolkit-tools/clipso/clipso.sh')

@@ -38,3 +38,11 @@ All versions pinned in versions.env (single source of truth).
 
 gd definition, gr references, K hover, <leader>rn rename,
 <leader>ca code action, [d / ]d prev/next diagnostic.
+
+## Theme and Markdown
+
+Edit config/palette.lua to change the vaporwave colors; config/theme.lua maps
+them to editor highlights. Restart Neovim to apply changes.
+Markdown formats on save using the pinned local Prettier installation.
+Use :MarkdownFormat off to disable it for the session and :MarkdownFormat on
+to enable it again. Formatter errors stop the save and preserve buffer text.
