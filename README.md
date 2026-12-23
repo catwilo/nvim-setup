@@ -14,6 +14,8 @@ Runs: install verified Neovim -> snapshot -> plugin sync -> pinned npm
 servers in ~/.local -> binary resolution -> LuaLS -> verify. npm uses a
 user-local prefix and does not change system packages.
 
+On Termux, LuaLS comes from the native `lua-language-server` package.
+
 ## Verify
 
     bash ~/unix-toolkit-tools/nvim-setup/lib/verify.sh

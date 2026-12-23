@@ -17,6 +17,14 @@ if command -v lua-language-server >/dev/null 2>&1; then
   exit 0
 fi
 
+if [[ -n ${TERMUX_VERSION:-} || -d /data/data/com.termux ]]; then
+  info "installing lua-language-server from Termux packages"
+  pkg install -y lua-language-server
+  command -v lua-language-server >/dev/null
+  ok "lua-language-server available in PATH"
+  exit 0
+fi
+
 V="$LUA_LS_VERSION"
 URL="https://github.com/LuaLS/lua-language-server/releases/download/${V}/lua-language-server-${V}-linux-x64.tar.gz"
 info "downloading lua-language-server $V"
