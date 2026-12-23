@@ -9,6 +9,11 @@ source "$HERE/lib/state.sh"
 # shellcheck disable=SC1091
 source "$HERE/lib/resolve-bin.sh"
 
+export PATH="$HOME/.local/bin:$PATH"
+export npm_config_prefix="$HOME/.local"
+export npm_config_engine_strict=true
+bash "$HERE/lib/install-nvim.sh"
+
 G='\033[32m'; R='\033[31m'; C='\033[36m'; Y='\033[33m'; B='\033[1m'; Z='\033[0m'
 ok()   { printf "${G}  ✔  %s${Z}\n" "$1"; }
 err()  { printf "${R}  ✗  %s${Z}\n" "$1" >&2; }
@@ -17,30 +22,50 @@ warn() { printf "${Y}  !  %s${Z}\n" "$1"; }
 step() { printf "\n${B}══ %s ══${Z}\n" "$1"; }
 
 command -v nvim >/dev/null || { err "nvim not in PATH"; exit 1; }
-command -v npm  >/dev/null || { err "npm not in PATH — load nvm first"; exit 1; }
+command -v npm >/dev/null || { err "npm not in PATH"; exit 1; }
+node_major=$(node -p 'Number(process.versions.node.split(".")[0])') || exit 1
+[ "$node_major" -ge "$NODE_MIN_MAJOR" ] || { err "Node $NODE_MIN_MAJOR+ required"; exit 1; }
 
-step "0/5  Snapshot current versions (for rollback)"
+step "0/6  Snapshot current versions (for rollback)"
 snapshot_versions && ok "snapshot saved"
 
 step "1/6  Installing nvim config"
 NVIM_CFG="$HOME/.config/nvim"
 mkdir -p "$NVIM_CFG"
-ln -sf "$HERE/config/init.lua" "$NVIM_CFG/init.lua" && ok "init.lua -> $NVIM_CFG/init.lua"
-ln -sf "$HERE/lib/servers.lua" "$NVIM_CFG/servers.lua" && ok "servers.lua symlinked"
+for name in init.lua servers.lua; do
+  target="$NVIM_CFG/$name"
+  if [ -e "$target" ] && [ ! -L "$target" ]; then
+    err "refusing to replace regular config file: $target"
+    exit 1
+  fi
+done
+ln -sfn "$HERE/config/init.lua" "$NVIM_CFG/init.lua" && ok "init.lua -> $NVIM_CFG/init.lua"
+ln -sfn "$HERE/lib/servers.lua" "$NVIM_CFG/servers.lua" && ok "servers.lua symlinked"
 
 step "2/6  Syncing nvim plugins"
-nvim --headless "+Lazy! sync" +qa 2>&1 | grep -iE 'error|fail' | grep -vE 'deprecated' || true
-ok "plugins synced"
+if nvim --headless "+Lazy! sync" +qa; then
+  ok "plugins synced"
+else
+  err "plugin sync failed"
+  exit 1
+fi
 
 step "3/6  Installing pinned npm LSP servers"
-PREFIX="$(npm config get prefix)"; MODDIR="$PREFIX/lib/node_modules"
 for spec in "${NPM_LSP_SERVERS[@]}"; do
   pkg="${spec%@*}"; want="${spec#*@}"
-  have="$(npm ls -g --depth=0 "$pkg" 2>/dev/null | sed -n "s/.*${pkg}@//p" | head -1)"
+  pkgjson="$HOME/.local/lib/node_modules/$pkg/package.json"
+  have=""
+  if [ -f "$pkgjson" ]; then
+    have="$(node -p 'require(process.argv[1]).version' "$pkgjson")" || exit 1
+  fi
   if [ "$have" = "$want" ]; then ok "$spec (present)"; continue; fi
-  [ -e "$MODDIR/$pkg" ] && rm -rf "${MODDIR:?}/$pkg" "${MODDIR}/.${pkg}-"* 2>/dev/null || true
   info "installing $spec ..."
-  npm install -g "$spec" --no-fund --no-audit && ok "$spec" || err "failed: $spec"
+  if npm install -g "$spec" --no-fund --no-audit; then
+    ok "$spec"
+  else
+    err "failed: $spec"
+    exit 1
+  fi
 done
 
 step "4/6  Resolving server binaries"

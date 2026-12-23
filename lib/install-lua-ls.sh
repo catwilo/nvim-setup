@@ -20,9 +20,12 @@ fi
 V="$LUA_LS_VERSION"
 URL="https://github.com/LuaLS/lua-language-server/releases/download/${V}/lua-language-server-${V}-linux-x64.tar.gz"
 info "downloading lua-language-server $V"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/lua-ls.XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+curl -fL --retry 3 --output "$tmp/lua-ls.tar.gz" "$URL"
 mkdir -p "$DEST" "$HOME/.local/bin"
-curl -L --progress-bar --retry 5 --retry-delay 2 -o /tmp/lua-ls.tar.gz "$URL"
-tar -xzf /tmp/lua-ls.tar.gz -C "$DEST"
+tar -xzf "$tmp/lua-ls.tar.gz" -C "$DEST"
+[[ -x "$DEST/bin/lua-language-server" ]]
 # wrapper so the binary finds its runtime regardless of CWD
 cat > "$BIN" <<WRAP
 #!/usr/bin/env bash
