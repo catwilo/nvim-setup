@@ -2,7 +2,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NVIM_BIN="${NVIM_BIN:-nvim}"
-PRETTIER_BIN="${PRETTIER_BIN:-$HOME/.local/bin/prettier}"
+PRETTIER_BIN="${PRETTIER_BIN:-$(command -v prettier || printf "%s/.local/bin/prettier" "$HOME")}" 
 [ -x "$PRETTIER_BIN" ] || { echo "missing Prettier: $PRETTIER_BIN" >&2; exit 1; }
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
